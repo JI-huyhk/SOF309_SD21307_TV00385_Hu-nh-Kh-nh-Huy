@@ -1,0 +1,108 @@
+<%@ page pageEncoding="UTF-8" %>
+<%
+    request.setAttribute("u", util.Web.currentUser(request));
+    util.Web.moveFlash(request);
+%>
+<%
+    java.util.Map<String, Object> _nd = util.Web.currentUser(request);
+    if (_nd != null && "khach_hang".equals(_nd.get("vai_tro"))) {
+        try {
+            java.util.List<java.util.Map<String, Object>> _quaHan = service.QuaHan.cuaKhachQuaHan((Integer) _nd.get("id"));
+            request.setAttribute("donQuaHan", _quaHan);
+            // Session nhớ đơn nào đã báo (popup chỉ hiện 1 lần mỗi lần đăng nhập) và đơn nào đã xem (badge)
+            @SuppressWarnings("unchecked")
+            java.util.Set<Integer> _daBao = (java.util.Set<Integer>) request.getSession().getAttribute("quaHanDaBao");
+            if (_daBao == null) {
+                _daBao = new java.util.HashSet<>();
+                request.getSession().setAttribute("quaHanDaBao", _daBao);
+            }
+            @SuppressWarnings("unchecked")
+            java.util.Set<Integer> _daXem = (java.util.Set<Integer>) request.getSession().getAttribute("quaHanDaXem");
+            if (_daXem == null) {
+                _daXem = new java.util.HashSet<>();
+                request.getSession().setAttribute("quaHanDaXem", _daXem);
+            }
+            java.util.List<java.util.Map<String, Object>> _moi = new java.util.ArrayList<>();
+            int _chuaXem = 0;
+            for (java.util.Map<String, Object> _d : _quaHan) {
+                int _id = ((Number) _d.get("id")).intValue();
+                if (_daBao.add(_id)) {
+                    _moi.add(_d);
+                }
+                if (request.getRequestURI().endsWith("/don-hang")) {
+                    _daXem.add(_id);
+                }
+                if (!_daXem.contains(_id)) {
+                    _chuaXem++;
+                }
+            }
+            request.setAttribute("donQuaHanMoi", _moi);
+            request.setAttribute("soDonQuaHanChuaXem", _chuaXem);
+        } catch (java.sql.SQLException e) {
+            e.printStackTrace();
+        }
+    }
+    request.setAttribute("sdtCuaHang", util.CuaHang.soDienThoai());
+    request.setAttribute("zaloCuaHang", util.CuaHang.zalo());
+%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vật liệu điện</title>
+    <link rel="stylesheet" href="${ctx}/css/style.css">
+</head>
+<body class="khach">
+<header class="top">
+    <a class="logo" href="${ctx}/trang-chu">Vật liệu điện</a>
+    <nav>
+        <a href="${ctx}/trang-chu">Trang chủ</a>
+        <a href="${ctx}/san-pham">Sản phẩm</a>
+        <c:choose>
+            <%-- Khách vãng lai: không có giỏ hàng, không đặt hàng --%>
+            <c:when test="${u == null}">
+                <a href="${ctx}/auth/login">Đăng nhập</a>
+                <a href="${ctx}/auth/register">Đăng ký</a>
+            </c:when>
+            <%-- Khách đã đăng nhập: mua hàng thoải mái --%>
+            <c:when test="${u.vai_tro == 'khach_hang'}">
+                <a href="${ctx}/gio-hang">Giỏ hàng</a>
+                <a href="${ctx}/don-hang">Đơn của tôi<c:if test="${soDonQuaHanChuaXem > 0}"> <span class="badge-do">${soDonQuaHanChuaXem}</span></c:if></a>
+                <a href="${ctx}/lich-su-mua-hang">Lịch sử mua hàng</a>
+                <a href="${ctx}/cham-soc">Chăm sóc khách hàng</a>
+                <span>Xin chào, <c:out value="${u.ho_ten}"/></span>
+                <a href="${ctx}/auth/logout">Đăng xuất</a>
+            </c:when>
+            <%-- Nhân viên/admin vào trang khách: chỉ có lối về khu quản lý --%>
+            <c:otherwise>
+                <c:choose>
+                    <c:when test="${u.vai_tro == 'admin'}"><a href="${ctx}/admin/thong-ke">Khu quản trị</a></c:when>
+                    <c:otherwise><a href="${ctx}/manager/don-hang">Khu quản lý</a></c:otherwise>
+                </c:choose>
+                <span>Xin chào, <c:out value="${u.ho_ten}"/></span>
+                <a href="${ctx}/auth/logout">Đăng xuất</a>
+            </c:otherwise>
+        </c:choose>
+    </nav>
+</header>
+<c:if test="${not empty donQuaHanMoi}">
+<div id="thongBaoQuaHan" style="position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:1000;">
+    <div style="background:#fff; color:#222; max-width:440px; width:calc(100% - 32px); padding:20px; border-radius:8px;">
+        <h3>Đơn hàng quá hạn nhận</h3>
+        <c:forEach var="d" items="${donQuaHanMoi}">
+            <p>Đơn hàng <strong><c:out value="${d.ma_don}"/></strong> của bạn đã quá hạn nhận. Vui lòng liên hệ nhân viên qua số điện thoại <c:out value="${sdtCuaHang}"/> hoặc Zalo <c:out value="${zaloCuaHang}"/> để được hỗ trợ.
+            <c:choose>
+                <c:when test="${d.so_ngay_tre >= 5}"><strong>Đơn này đã không còn hiệu lực, tiền cọc 30% sẽ không được hoàn lại.</strong></c:when>
+                <c:otherwise>Nếu quá 5 ngày, tiền cọc 30% của bạn sẽ mất.</c:otherwise>
+            </c:choose>
+            </p>
+        </c:forEach>
+        <button type="button" onclick="document.getElementById('thongBaoQuaHan').remove()">Đã hiểu</button>
+    </div>
+</div>
+</c:if>
+<main>
+<c:if test="${not empty loi}"><p class="loi"><c:out value="${loi}"/></p></c:if>
+<c:if test="${not empty thongBao}"><p class="tb"><c:out value="${thongBao}"/></p></c:if>

@@ -1,0 +1,29 @@
+<%@ page pageEncoding="UTF-8" %>
+<%
+    request.setAttribute("u", util.Web.currentUser(request));
+    util.Web.moveFlash(request);
+%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Khu nhân viên</title>
+    <link rel="stylesheet" href="${ctx}/css/style.css">
+</head>
+<body class="nhanvien">
+<header class="top">
+    <a class="logo" href="${ctx}/manager/don-hang">Khu nhân viên</a>
+    <nav>
+        <a href="${ctx}/manager/don-hang">Quản lý đơn hàng</a>
+        <a href="${ctx}/manager/cham-soc">Chăm sóc khách hàng</a>
+        <a href="${ctx}/manager/cham-cong">Chấm công</a>
+        <a href="${ctx}/manager/nhap-kho">Nhập kho</a>
+        <span>Xin chào, <c:out value="${u.ho_ten}"/></span>
+        <a href="${ctx}/auth/logout">Đăng xuất</a>
+    </nav>
+</header>
+<main>
+<c:if test="${not empty loi}"><p class="loi"><c:out value="${loi}"/></p></c:if>
+<c:if test="${not empty thongBao}"><p class="tb"><c:out value="${thongBao}"/></p></c:if>

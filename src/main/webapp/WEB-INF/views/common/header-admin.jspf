@@ -1,0 +1,57 @@
+<%@ page pageEncoding="UTF-8" %>
+<%
+    request.setAttribute("u", util.Web.currentUser(request));
+    util.Web.moveFlash(request);
+%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản trị</title>
+    <link rel="stylesheet" href="${ctx}/css/style.css">
+</head>
+<body class="admin">
+<header class="top">
+    <a class="logo" href="${ctx}/admin/nguoi-dung">Quản trị</a>
+    <nav>
+        <details class="menu-nhom">
+            <summary>Đơn hàng</summary>
+            <div>
+                <a href="${ctx}/admin/don-hang">Xem đơn hàng</a>
+                <a href="${ctx}/admin/thong-ke/lich-su">Lịch sử mua hàng</a>
+                <a href="${ctx}/admin/nhap-kho">Phiếu nhập kho</a>
+            </div>
+        </details>
+        <details class="menu-nhom">
+            <summary>Báo cáo</summary>
+            <div>
+                <a href="${ctx}/admin/thong-ke">Thống kê đơn và doanh thu</a>
+                <a href="${ctx}/admin/thong-ke-nhan-vien">Thống kê nhân viên</a>
+            </div>
+        </details>
+        <details class="menu-nhom">
+            <summary>Danh mục</summary>
+            <div>
+                <a href="${ctx}/admin/san-pham">Sản phẩm</a>
+                <a href="${ctx}/admin/phan-loai">Hãng và danh mục</a>
+                <a href="${ctx}/admin/khoi-phuc">Khôi phục đã xóa</a>
+            </div>
+        </details>
+        <details class="menu-nhom">
+            <summary>Khách hàng &amp; nhân viên</summary>
+            <div>
+                <a href="${ctx}/admin/nguoi-dung">Người dùng</a>
+                <a href="${ctx}/admin/don-nghi">Đơn xin nghỉ</a>
+                <a href="${ctx}/admin/lich-su-nghi">Lịch sử nghỉ</a>
+            </div>
+        </details>
+        <a href="${ctx}/trang-chu">Xem trang khách</a>
+        <span>Xin chào, <c:out value="${u.ho_ten}"/></span>
+        <a href="${ctx}/auth/logout">Đăng xuất</a>
+    </nav>
+</header>
+<main>
+<c:if test="${not empty loi}"><p class="loi"><c:out value="${loi}"/></p></c:if>
+<c:if test="${not empty thongBao}"><p class="tb"><c:out value="${thongBao}"/></p></c:if>

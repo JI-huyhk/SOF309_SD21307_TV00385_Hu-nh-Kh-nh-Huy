@@ -1,0 +1,196 @@
+/* Giao diện đơn giản: một kiểu chữ, một màu chính cho mỗi khu vực, khoảng cách đều nhau */
+:root {
+    --mau-chinh: #1f4e79;   /* khách hàng */
+    --mau-nv: #2e7d32;      /* nhân viên */
+    --mau-admin: #4a235a;   /* admin */
+    --nen: #f4f6f9;
+    --chu: #222;
+    --vien: #dde3ea;
+    --nhat: #eef2f6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0;
+    background: var(--nen);
+    color: var(--chu);
+}
+
+/* Thanh trên cùng */
+header.top {
+    background: var(--mau-chinh);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: space-between;
+}
+header.top nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    align-items: center;
+}
+header.top a { color: #fff; text-decoration: none; }
+header.top a:hover { text-decoration: underline; }
+header.top .logo { font-weight: bold; font-size: 18px; }
+header.top span { opacity: 0.85; }
+body.nhanvien header.top { background: var(--mau-nv); }
+body.admin header.top { background: var(--mau-admin); }
+
+/* Nội dung chính */
+main {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 0 16px;
+}
+h2 { margin: 8px 0 12px; font-size: 22px; }
+h3 { margin: 8px 0 8px; font-size: 18px; }
+p { margin: 6px 0; }
+main a { color: var(--mau-chinh); }
+body.nhanvien main a { color: var(--mau-nv); }
+body.admin main a { color: var(--mau-admin); }
+
+/* Khối nội dung */
+.card {
+    background: #fff;
+    padding: 16px;
+    border: 1px solid var(--vien);
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+/* Lưới sản phẩm */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+.sp { display: flex; flex-direction: column; gap: 6px; }
+.gia { color: #c0392b; font-weight: bold; }
+
+/* Bảng: cuộn ngang được trên điện thoại */
+.bang-cuon { overflow-x: auto; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid var(--vien);
+    border-radius: 8px;
+}
+th, td {
+    border-bottom: 1px solid var(--vien);
+    padding: 10px 8px;
+    text-align: left;
+    vertical-align: top;
+}
+th { background: var(--nhat); font-weight: bold; }
+tr:last-child td { border-bottom: 0; }
+
+/* Ô nhập và nút */
+input, select, textarea {
+    font: inherit;
+    padding: 8px 10px;
+    margin: 4px 0;
+    max-width: 100%;
+    border: 1px solid #c5ced8;
+    border-radius: 6px;
+    background: #fff;
+}
+textarea { min-height: 80px; }
+button, .btn {
+    font: inherit;
+    padding: 10px 16px;
+    background: var(--mau-chinh);
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+button:hover, .btn:hover { filter: brightness(1.1); }
+body.nhanvien button, body.nhanvien .btn { background: var(--mau-nv); }
+body.admin button, body.admin .btn { background: var(--mau-admin); }
+.btn-phu, body.nhanvien .btn-phu, body.admin .btn-phu { background: #7f8c8d; }
+
+/* Thông báo */
+.loi {
+    background: #fde2e2;
+    color: #8a1c1c;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+.tb {
+    background: #e2f6e4;
+    color: #155724;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+/* Hàng nút và ô nằm ngang */
+.gom {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+footer.chan { text-align: center; color: #777; padding: 16px; }
+
+/* Khối thu gọn (ví dụ "Thao tác khác") */
+details > summary { cursor: pointer; margin-bottom: 8px; }
+details[open] > summary { margin-bottom: 12px; }
+
+/* Menu admin: mỗi nhóm là một hộp xổ xuống */
+.menu-nhom { position: relative; }
+.menu-nhom > summary {
+    cursor: pointer;
+    color: #fff;
+    list-style: none;
+    padding: 4px 6px;
+}
+.menu-nhom > summary::-webkit-details-marker { display: none; }
+.menu-nhom > div {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 200px;
+    background: var(--mau-admin);
+    padding: 8px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Đơn quá hạn: chữ đỏ, và số đỏ trên menu */
+.chu-do { color: #c0392b !important; font-weight: bold; }
+.badge-do {
+    background: #c0392b;
+    color: #fff;
+    border-radius: 10px;
+    padding: 0 7px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Điện thoại */
+@media (max-width: 600px) {
+    main { padding: 0 12px; margin-top: 12px; }
+    h2 { font-size: 20px; }
+    table { font-size: 14px; }
+    th, td { padding: 8px 6px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .gom > * { flex: 1 1 auto; }
+}
