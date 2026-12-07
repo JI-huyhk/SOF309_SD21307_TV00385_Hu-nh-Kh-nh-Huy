@@ -1,54 +1,58 @@
 package com.poly.sof309.ui.tests;
 
+import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.assertTrue;
+
 import com.poly.sof309.ui.pages.LoginPage;
-import org.junit.jupiter.api.*;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import java.time.Duration;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
 
-/**
- * =========================================================================
- * [Y4] KỊCH BẢN CHẠY SELENIUM TEST TRÊN TRÌNH DUYỆT THỰC TẾ
- * Hỗ trợ cả chế độ có giao diện (Local) và chế độ Headless (GitHub Actions).
- * =========================================================================
- */
-public class LoginTest {
-    private WebDriver driver;
-    private LoginPage loginPage;
-    private final String BASE_URL = "http://localhost:8080/login"; // URL web của sinh viên
+/** TC_UI_01, TC_UI_02, TC_AUTH_04 (qua giao diện). Test Class chỉ gọi Page Object và assert. */
+public class LoginTest extends BaseTest {
 
-    @BeforeEach
-    public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        // Kiểm tra nếu đang chạy trên CI/CD GitHub Actions thì tự bật Headless
-        if (Boolean.parseBoolean(System.getenv("CI"))) {
-            options.addArguments("--headless=new");
-            options.addArguments("--no-sandbox");
-            options.addArguments("--disable-dev-shm-usage");
-        }
-        
-        driver = new ChromeDriver(options);
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
-        driver.manage().window().maximize();
-        loginPage = new LoginPage(driver);
+    /** Mỗi dòng: email, mật khẩu, mong đợi đăng nhập thành công hay không. */
+    @DataProvider(name = "loginAccounts")
+    public Object[][] getLoginData() {
+        return new Object[][] {
+                {EMAIL, PASSWORD, true},                         // tài khoản admin hợp lệ
+                {EMAIL, "sai_mat_khau", false},                  // sai mật khẩu
+                {"khongco@demo.local", "123456", false},         // email không tồn tại
+                {"quanly@demo.local", "123456", false}           // tài khoản nghi_viec (TC_AUTH_04)
+        };
     }
 
-    @AfterEach
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
+    @Test(groups = "smoke", description = "TC_UI_01: đăng nhập hợp lệ")
+    public void testLoginSuccess() {
+        LoginPage login = new LoginPage(driver, BASE_URL).open();
+        login.login(EMAIL, PASSWORD);
+
+        assertTrue(login.waitUrlNotContains("/auth/login"),
+                "Sau đăng nhập phải rời trang đăng nhập, URL hiện tại: " + login.currentUrl());
+    }
+
+    @Test(dataProvider = "loginAccounts", groups = "smoke",
+            description = "Đăng nhập hàng loạt từ DataProvider (TC_UI_01, TC_UI_02, TC_AUTH_04)")
+    public void testLoginDataDriven(String user, String pass, boolean isExpectedSuccess) {
+        LoginPage login = new LoginPage(driver, BASE_URL).open();
+        login.login(user, pass);
+
+        if (isExpectedSuccess) {
+            assertTrue(login.waitUrlNotContains("/auth/login"),
+                    "Phải đăng nhập được với " + user + ", URL: " + login.currentUrl());
+        } else {
+            assertTrue(login.currentUrl().contains("/auth/login"),
+                    "Phải ở lại trang đăng nhập với " + user + ", URL: " + login.currentUrl());
+            assertTrue(login.isFormDisplayed(), "Form đăng nhập vẫn phải hiển thị");
         }
     }
 
-    @Test
-    @DisplayName("Test giao diện đăng nhập thành công")
-    @Disabled("Bỏ comment @Disabled khi đã khởi động web ở local để chạy thật")
-    public void testLoginSuccessUI() {
-        driver.get(BASE_URL);
-        loginPage.login("admin", "123");
-        Assertions.assertTrue(driver.getCurrentUrl().contains("/home") || driver.getCurrentUrl().contains("/dashboard"),
-                "Sau khi đăng nhập thành công phải chuyển về trang chủ");
+    /**
+     * Test cố tình FAIL để minh chứng ảnh chụp lỗi. Muốn dùng: đổi enabled thành true,
+     * chạy testng.xml, mở thư mục screenshots/ sẽ thấy ảnh; xong đổi lại enabled = false.
+     */
+    @Test(groups = "demo", enabled = false)
+    public void testCoTinhThatBaiDeChupAnh() {
+        new LoginPage(driver, BASE_URL).open();
+        assertFalse(true, "Cố tình fail để kiểm tra TestListener chụp ảnh");
     }
 }
-
